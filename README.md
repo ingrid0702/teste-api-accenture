@@ -19,8 +19,13 @@ Este projeto automatiza testes de API utilizando Postman e Newman, gerando relat
 
 - Clone o repositório
   ```sh
-  git clone ...
+  git clone https://github.com/ingrid0702/teste-api-accenture.git
   ```
+  ou
+  ```sh
+  git clone git@github.com:ingrid0702/teste-api-accenture.git
+  ````
+
 - Execute o comando abaixo na raiz do projeto:
   ```sh
   npm install
@@ -48,3 +53,7 @@ Abra o arquivo HTML gerado na pasta `newman/` em seu navegador para visualizar o
   ```sh
   npx newman run dynamic_Demo_QA_action.json -e bookStore_Variables_postman_environment.json -r html --reporter-html-export
   ```
+
+## Links úteis
+
+- Documentação Postman: https://documenter.getpostman.com/view/15386299/2sB3HkpfL3
