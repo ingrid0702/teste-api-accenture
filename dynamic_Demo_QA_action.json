@@ -1,0 +1,531 @@
+{
+	"info": {
+		"_postman_id": "59ffb254-68d9-47a1-8175-2b134c9d8d0d",
+		"name": "[Dynamic] DemoQA ccenture API",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "15386299"
+	},
+	"item": [
+		{
+			"name": "Criar_Usúario",
+			"item": [
+				{
+					"name": "1. Criar um Usuário",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Gera um nome de usuário dinâmico usando uma string aleatória",
+									"const randomString = (Math.random() + 1).toString(36).substring(7);",
+									"const dynamicUsername = \"user_\" + randomString;",
+									"",
+									"// Atribui o novo valor à variável de ambiente 'username'",
+									"pm.environment.set(\"username\", dynamicUsername);",
+									"console.log(`Novo nome de usuário gerado: ${dynamicUsername}`);"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const response = pm.response.json();",
+									"pm.environment.set(\"userID\", response.userID);",
+									"pm.test(\"Status code is 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test(\"Tempo de resposta é menor que 5000ms\", function () {",
+									"    pm.expect(pm.response.responseTime).to.be.below(5000);",
+									"});",
+									"",
+									"const responseData = pm.response.json();",
+									"const requestBody = JSON.parse(pm.request.body.raw);",
+									"",
+									"pm.test(\"Corpo da resposta não está vazio\", function () {",
+									"    pm.expect(responseData).to.not.be.empty;",
+									"});",
+									"",
+									"pm.test(\"Corpo da resposta está presente e não é nulo\", function () {",
+									"    pm.expect(responseData).to.not.be.null;",
+									"});",
+									"",
+									"pm.test(\"Username retornado corresponde ao enviado na requisição\", function () {",
+									"    pm.expect(responseData.username).to.eql(requestBody.userName);",
+									"});",
+									"",
+									"if (responseData && responseData.userID) {",
+									"    pm.globals.set(\"userId\", responseData.userID);",
+									"    console.log(`userID salvo em variável global: ${responseData.userID}`);",
+									"}"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"userName\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://demoqa.com/Account/v1/User",
+							"protocol": "https",
+							"host": [
+								"demoqa",
+								"com"
+							],
+							"path": [
+								"Account",
+								"v1",
+								"User"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Gerar_Token",
+			"item": [
+				{
+					"name": "2. Gerar um Token de Acesso",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const response = pm.response.json();",
+									"pm.environment.set(\"token\", response.token);",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"// Teste 1 e 5: Valida o status da resposta",
+									"pm.test(\"Status da resposta é 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// Teste 2: Verifica o tempo de resposta",
+									"pm.test(\"Tempo de resposta é menor que 5000ms\", function () {",
+									"    pm.expect(pm.response.responseTime).to.be.below(5000);",
+									"});",
+									"",
+									"// Captura a resposta JSON para validação",
+									"const responseData = pm.response.json();",
+									"",
+									"// Teste 3: Valida se a resposta contém os campos esperados",
+									"pm.test(\"A resposta contém os campos 'token', 'expires' e 'status'\", function () {",
+									"    pm.expect(responseData).to.have.property('token');",
+									"    pm.expect(responseData).to.have.property('expires');",
+									"    pm.expect(responseData).to.have.property('status');",
+									"});",
+									"",
+									"// Teste 4: Verifica se o token não é nulo ou vazio",
+									"pm.test(\"O token não é nulo ou vazio\", function () {",
+									"    pm.expect(responseData.token).to.be.a('string').and.to.have.lengthOf.at.least(1);",
+									"});",
+									"",
+									"// Teste 6: Salva o token em uma variável",
+									"pm.test(\"Salva o token em uma variável de ambiente\", function () {",
+									"    pm.environment.set(\"token\", responseData.token);",
+									"    console.log(\"Token salvo em variável de ambiente: \" + responseData.token);",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"userName\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://demoqa.com/Account/v1/GenerateToken",
+							"protocol": "https",
+							"host": [
+								"demoqa",
+								"com"
+							],
+							"path": [
+								"Account",
+								"v1",
+								"GenerateToken"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Autorização",
+			"item": [
+				{
+					"name": "3. Confirmar se o usuário está autorizado",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"// Teste 1: Valida o status da resposta",
+									"pm.test(\"Status da resposta é 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// Teste 2: Verifica o tempo de resposta",
+									"pm.test(\"Tempo de resposta é menor que 5000ms\", function () {",
+									"    pm.expect(pm.response.responseTime).to.be.below(5000);",
+									"});",
+									"",
+									"// Captura a resposta para validação",
+									"const responseData = pm.response.json();",
+									"",
+									"// Teste 3: Verifica se o retorno é true para indicar que o usuário está autorizado",
+									"pm.test(\"O retorno é 'true', indicando que o usuário está autorizado\", function () {",
+									"    pm.expect(responseData).to.be.true;",
+									"});",
+									"",
+									"// Teste 4: Verifica se o valor retornado é booleano",
+									"pm.test(\"O valor retornado é booleano\", function () {",
+									"    pm.expect(responseData).to.be.a('boolean');",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"userName\": \"{{username}}\",\n    \"password\": \"{{password}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://demoqa.com/Account/v1/Authorized",
+							"protocol": "https",
+							"host": [
+								"demoqa",
+								"com"
+							],
+							"path": [
+								"Account",
+								"v1",
+								"Authorized"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "livros_disponível",
+			"item": [
+				{
+					"name": "4. Listar os livros disponíveis",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Teste 1: Valida o status da resposta",
+									"pm.test(\"Status da resposta é 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// Teste 2: Verifica o tempo de resposta",
+									"pm.test(\"Tempo de resposta é menor que 5000ms\", function () {",
+									"    pm.expect(pm.response.responseTime).to.be.below(5000);",
+									"});",
+									"",
+									"// Captura a resposta JSON para validação",
+									"const responseData = pm.response.json();",
+									"",
+									"// Teste 3: Confirma que o corpo da requisição é um JSON válido",
+									"pm.test(\"Corpo da resposta é um JSON válido\", function () {",
+									"    pm.response.to.have.jsonBody();",
+									"});",
+									"",
+									"// Teste 4: Valida se a resposta tem o campo 'books'",
+									"pm.test(\"A resposta contém o campo 'books'\", function () {",
+									"    pm.expect(responseData).to.have.property('books');",
+									"});",
+									"",
+									"// Teste 5: Garante que 'books' é um array",
+									"pm.test(\"'books' é um array\", function () {",
+									"    pm.expect(responseData.books).to.be.an('array');",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "https://demoqa.com/BookStore/v1/Books",
+							"protocol": "https",
+							"host": [
+								"demoqa",
+								"com"
+							],
+							"path": [
+								"BookStore",
+								"v1",
+								"Books"
+							]
+						},
+						"description": "\n### Get Books Endpoint\n\nThis endpoint retrieves a list of books available in the bookstore. It is useful for clients that want to display or search through the collection of books.\n\n#### Request\n- **Method**: GET\n- **URL**: `https://demoqa.com/BookStore/v1/Books`\n\n#### Response\nUpon successful execution, the response will return a JSON object containing an array of books. Each book object includes the following fields:\n\n- **isbn**: The International Standard Book Number of the book (string).\n- **title**: The title of the book (string).\n- **subTitle**: The subtitle of the book (string).\n- **author**: The author of the book (string).\n- **publish_date**: The date the book was published (string).\n- **publisher**: The publisher of the book (string).\n- **pages**: The total number of pages in the book (integer).\n- **description**: A brief description of the book (string).\n- **website**: A URL to the book's website (string).\n\n#### Example Response\n```json\n{\n  \"books\": [\n    {\n      \"isbn\": \"\",\n      \"title\": \"\",\n      \"subTitle\": \"\",\n      \"author\": \"\",\n      \"publish_date\": \"\",\n      \"publisher\": \"\",\n      \"pages\": 0,\n      \"description\": \"\",\n      \"website\": \"\"\n    }\n  ]\n}\n```\n\nThis structure allows clients to easily access detailed information about each book, facilitating further actions like displaying book details or allowing users to search for specific titles.\n"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Aluguel _de_livro",
+			"item": [
+				{
+					"name": "5. Alugar dois livros",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Teste 1: Valida o status da resposta",
+									"pm.test(\"Status da resposta é 201 Created ou 200 OK\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200,201]);",
+									"});",
+									"",
+									"// Teste 2: Verifica o tempo de resposta",
+									"pm.test(\"Tempo de resposta é menor que 5000ms\", function () {",
+									"    pm.expect(pm.response.responseTime).to.be.below(5000);",
+									"});",
+									"",
+									"// Captura o corpo da resposta em uma variável",
+									"const responseData = pm.response.json();",
+									"",
+									"// Teste 3: Confirma que o corpo da resposta é um JSON válido",
+									"pm.test(\"Corpo da resposta é um JSON válido\", function () {",
+									"    pm.response.to.have.jsonBody();",
+									"});",
+									"",
+									"// Teste 4: Valida se a resposta tem o campo 'books'",
+									"pm.test(\"A resposta contém o campo 'books'\", function () {",
+									"    pm.expect(responseData).to.have.property('books');",
+									"});",
+									"",
+									"// Teste 5: Garante que 'books' é um array",
+									"pm.test(\"'books' é um array\", function () {",
+									"    pm.expect(responseData.books).to.be.an('array');",
+									"});",
+									"",
+									"// Teste 6: Verifica se a contagem de livros na resposta é igual a 2",
+									"pm.test(\"A contagem de livros na resposta é igual a 2\", function () {",
+									"    pm.expect(responseData.books.length).to.eql(2);",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"userId\": \"{{userID}}\",\n  \"collectionOfIsbns\": [\n    {\n      \"isbn\": \"9781449325862\"\n    },\n    {\n      \"isbn\": \"9781449337711\"\n    }\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://demoqa.com/BookStore/v1/Books",
+							"protocol": "https",
+							"host": [
+								"demoqa",
+								"com"
+							],
+							"path": [
+								"BookStore",
+								"v1",
+								"Books"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Livros_por_Usuário",
+			"item": [
+				{
+					"name": "6. Listar detalhes do usuário com livros alugados",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Teste 1: Valida o status da resposta",
+									"pm.test(\"Status da resposta é 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// Teste 2: Verifica o tempo de resposta",
+									"pm.test(\"Tempo de resposta é menor que 5000ms\", function () {",
+									"    pm.expect(pm.response.responseTime).to.be.below(5000);",
+									"});",
+									"",
+									"// Captura a resposta JSON para validação",
+									"const responseData = pm.response.json();",
+									"",
+									"// Teste 3: Confirma que o corpo da requisição é um JSON válido",
+									"pm.test(\"Corpo da resposta é um JSON válido\", function () {",
+									"    pm.response.to.have.jsonBody();",
+									"});",
+									"",
+									"// Teste 4: Valida o ID retornado do usuário",
+									"pm.test(\"ID de usuário retornado corresponde ao ID esperado\", function () {",
+									"    // Para este teste, o userID deve ter sido salvo em uma variável global ou de ambiente",
+									"    const expectedUserId = pm.globals.get(\"userId\");",
+									"    pm.expect(responseData.userId).to.eql(expectedUserId);",
+									"});",
+									"",
+									"// Teste 5: Garante que 'books' está presente e é um array",
+									"pm.test(\"'books' está presente e é um array\", function () {",
+									"    pm.expect(responseData).to.have.property('books');",
+									"    pm.expect(responseData.books).to.be.an('array');",
+									"});",
+									"",
+									"// Teste 6: Verifica se a quantidade de livros alugados está correta",
+									"pm.test(\"A quantidade de livros alugados é 2\", function () {",
+									"    pm.expect(responseData.books.length).to.eql(2);",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "https://demoqa.com/Account/v1/User/{{userID}}",
+							"protocol": "https",
+							"host": [
+								"demoqa",
+								"com"
+							],
+							"path": [
+								"Account",
+								"v1",
+								"User",
+								"{{userID}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{token}}",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "username",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "password",
+			"value": "SuaSenha@123",
+			"type": "string"
+		}
+	]
+}
